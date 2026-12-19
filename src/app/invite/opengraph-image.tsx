@@ -147,7 +147,7 @@ export default async function Image() {
             position: 'relative',
             width: 720,
             marginTop: 26,
-            padding: '58px 40px 50px',
+            padding: '46px 40px 42px',
             backgroundColor: '#f8f1e4',
             boxShadow: '0 30px 60px rgba(30, 0, 4, 0.55)',
           }}
@@ -170,9 +170,9 @@ export default async function Image() {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              marginTop: 14,
+              marginTop: 12,
               fontFamily: 'Prata',
-              fontSize: 60,
+              fontSize: 56,
               lineHeight: 1.12,
               color: BROWN,
             }}
@@ -196,7 +196,10 @@ export default async function Image() {
             <span style={{ width: 2, height: 30, margin: '0 26px', backgroundColor: 'rgba(201, 162, 106, 0.7)' }} />
             <span>ОРОЙ 16:00</span>
           </div>
-          <div style={{ marginTop: 14, fontSize: 21, fontWeight: 500, color: '#6b3a26' }}>
+          <div style={{ marginTop: 14, fontSize: 21, fontWeight: 700, color: BROWN }}>
+            Clubhouse Ulaanbaatar Karaoke · Penthouse өрөө
+          </div>
+          <div style={{ marginTop: 6, fontSize: 18, fontWeight: 500, color: '#6b3a26' }}>
             SANSAR Center, 6 давхар · Хороолол
           </div>
         </div>

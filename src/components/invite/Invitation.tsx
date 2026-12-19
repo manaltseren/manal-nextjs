@@ -19,7 +19,9 @@ export const INVITE = {
   timeText: '16:00',
   timeSub: 'Орой',
   dressCode: 'Гоёлын',
-  venue: 'SANSAR Center, 6 давхар',
+  venue: 'Clubhouse Ulaanbaatar Karaoke',
+  room: 'Penthouse өрөө',
+  building: 'SANSAR Center, 6 давхар',
   venueDetail: 'Хороолол, APEX их дэлгүүрийн зүүн талд',
   /** Google Maps холбоос — хоосон бол "газрын зураг" холбоос харагдахгүй */
   mapUrl: 'https://maps.app.goo.gl/uTBpcY4KfN9x5L4p6',
@@ -275,11 +277,17 @@ export default function Invitation() {
 
             {/* location */}
             <div className="mx-auto mt-7 max-w-[360px] rounded-2xl border border-[#c9a26a]/70 px-5 py-4">
-              <p className="flex items-center justify-center gap-2 font-semibold text-[#8a3a1d]">
-                <span className="text-[#b07a4f]">{Icon.pin}</span>
+              <p className="text-[clamp(1rem,4.3vw,1.1rem)] font-semibold text-balance text-[#8a3a1d]">
+                <span className="mr-1.5 inline-block align-[-4px] text-[#b07a4f]">{Icon.pin}</span>
                 {INVITE.venue}
               </p>
-              <p className="mt-1 text-[13px] text-[#8d6450]">{INVITE.venueDetail}</p>
+              <p className="mt-2">
+                <span className="inline-block rounded-full bg-[#8a3a1d]/10 px-3 py-1 text-[12px] font-bold tracking-[0.12em] text-[#8a3a1d] uppercase">
+                  {INVITE.room}
+                </span>
+              </p>
+              <p className="mt-2.5 text-[14px] font-medium text-[#6b3a26]">{INVITE.building}</p>
+              <p className="mt-0.5 text-[13px] text-[#8d6450]">{INVITE.venueDetail}</p>
               {INVITE.mapUrl && (
                 <a
                   href={INVITE.mapUrl}

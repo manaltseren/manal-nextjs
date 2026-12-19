@@ -22,7 +22,7 @@ const montserrat = Montserrat({
    Зураг нь энэ хавтсан дахь opengraph-image.tsx — үндсэн сайтынхыг дарна. */
 const TITLE = 'Шинэ жилийн үдэшлэг — Гэр бүлийн урилга';
 const DESCRIPTION =
-  '2027.01.01, Баасан гараг, орой 16:00 · SANSAR Center, 6 давхар. Шинэ оны анхны өдрийг гэр бүлээрээ хамтдаа тэмдэглэцгээе!';
+  '2027.01.01, Баасан гараг, орой 16:00 · Clubhouse Ulaanbaatar Karaoke, Penthouse өрөө (SANSAR Center, 6 давхар). Шинэ оны анхны өдрийг гэр бүлээрээ хамтдаа тэмдэглэцгээе!';
 
 export const metadata: Metadata = {
   // absolute: үндсэн layout-ын "%s — Manalaa" загварыг хэрэглэхгүй
