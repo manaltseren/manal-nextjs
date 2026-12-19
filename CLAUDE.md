@@ -10,7 +10,6 @@ RPG-themed personal portfolio for Manaltseren B. (Manalaa), a web developer. The
 - **React 19**
 - **Tailwind CSS 4** with `@tailwindcss/postcss` (no `tailwind.config.js`)
 - **Framer Motion** (`framer-motion`) for animations
-- **Line Awesome** icon font — only on the `/invite` page (imported in `app/invite/layout.tsx`)
 - **ESLint 9** flat config (`eslint.config.mjs`) extending `eslint-config-next`
 
 > Note: `radix-ui`, `@base-ui-components/react`, and `tw-animate-css` are installed as ReUI peer deps but are **not currently used** — kept for when ReUI components are added. There is no `cn` helper / `clsx` / `tailwind-merge` (removed as unused; re-add if you adopt ReUI).

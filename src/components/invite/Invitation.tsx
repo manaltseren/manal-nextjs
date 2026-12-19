@@ -1,88 +1,30 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { Fragment, useMemo, useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
-import Confetti from './Confetti';
+import Garland, { Bauble, DecoDefs, Holly } from './Garland';
 
 /* ------------------------------------------------------------------ *
- *  ЭНД ЗАСНА УУ — бүх текст, огноо, утас энэ нэг объектод байна.
+ *  ЭНД ЗАСНА УУ — бүх текст, огноо, байршил энэ нэг объектод байна.
  * ------------------------------------------------------------------ */
 export const INVITE = {
-  name: 'Н.Наранцацрал',
-  /** Зураг — /public доторх зам */
-  photo: '/images/invite/portrait.webp',
+  label: 'Гэр бүлийн',
+  titleLines: ['Шинэ жилийн', 'үдэшлэг'],
+  message: 'Шинэ оны анхны өдрийг гэр бүлээрээ хамтдаа тэмдэглэцгээе!',
   /** ISO огноо — тоолуур үүнээс тоолно */
-  dateISO: '2026-11-25T16:00:00+08:00',
-  dateText: '2026.11.25',
-  weekday: 'Лхагва',
-  timeText: '19:00',
-  venue: 'Mid River Club',
-  venueDetail: 'БГД, 26 хороо, ТСТ барилга, 7 давхарт',
-  /** Google Maps холбоос — хоосон бол "газрын зураг" товч харагдахгүй */
-  mapUrl: 'https://maps.app.goo.gl/98rdBwiJ2RtsJcMN8',
-  mapText: 'Газрын зураг дээр харах',
-  message:
-    'Миний амьдралын онцгой энэ өдрийг хамт өнгөрүүлж, баярыг минь хуваалцахыг урьж байна.',
-  host: 'Хүндэтгэсэн: Н.Наранцацрал',
+  dateISO: '2027-01-01T16:00:00+08:00',
+  dateText: '2027.01.01',
+  weekday: 'Баасан гараг',
+  timeText: '16:00',
+  timeSub: 'Орой',
+  dressCode: 'Гоёлын',
+  venue: 'SANSAR Center, 6 давхар',
+  venueDetail: 'Хороолол, APEX их дэлгүүрийн зүүн талд',
+  /** Google Maps холбоос — хоосон бол "газрын зураг" холбоос харагдахгүй */
+  mapUrl: 'https://maps.app.goo.gl/uTBpcY4KfN9x5L4p6',
+  mapText: 'Газрын зураг харах',
+  doneText: 'Шинэ оны мэнд хүргэе!',
 } as const;
-
-/* -------------------------- gold glitter -------------------------- */
-
-/* Тогтмол (deterministic) тоосонцор — SSR ба client ижил гарна.
-   Урт бутархайг браузер өөрөө богиносгодог тул hydration үед зөрөхгүйн
-   тулд браузерын хэвлэдэгтэй ижил богино хэлбэрт урьдчилж бөөрөнхийлнө. */
-const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
-const hash = (i: number, seed: number) => {
-  const h = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
-  return h - Math.floor(h);
-};
-
-const DUST_COLORS = ['#b8862b', '#d9a93f', '#8a6420', '#f0cf7a', '#6e4f18'];
-
-/** Алтан шороон цацраг — зургийн зүүн дээд, баруун доод буланд */
-const DUST = [
-  { cx: 10, cy: 12, rx: 34, ry: 22, n: 420, seed: 1 },
-  { cx: 90, cy: 76, rx: 34, ry: 30, n: 520, seed: 2 },
-  { cx: 18, cy: 94, rx: 28, ry: 12, n: 200, seed: 3 },
-].flatMap((c) =>
-  Array.from({ length: c.n }, (_, i) => {
-    // хоёр санамсаргүй тооны дундаж → төв рүүгээ шигүү үүл
-    const a = hash(i, c.seed) * Math.PI * 2;
-    const r = (hash(i, c.seed + 10) + hash(i, c.seed + 20)) / 2;
-    const rr = Math.abs(r - 0.5) * 2;
-    return {
-      left: `${round(c.cx + Math.cos(a) * rr * c.rx)}%`,
-      top: `${round(c.cy + Math.sin(a) * rr * c.ry)}%`,
-      size: `${hash(i, c.seed + 30) > 0.7 ? 2 : 1}px`,
-      color: DUST_COLORS[Math.floor(hash(i, c.seed + 40) * DUST_COLORS.length)],
-      opacity: round(0.5 + hash(i, c.seed + 50) * 0.5),
-    };
-  }),
-);
-
-/** Том алтан бөөрөнхий цэгүүд — хажуугаар нь муруй мөр үүсгэнэ */
-const DOTS = [
-  // зүүн тал — доош муруйсан мөр
-  ...Array.from({ length: 16 }, (_, i) => {
-    const t = i / 15;
-    return {
-      left: `${round(3 + Math.sin(t * Math.PI) * 9 + (hash(i, 7) - 0.5) * 3)}%`,
-      top: `${round(34 + t * 30 + (hash(i, 8) - 0.5) * 2)}%`,
-      size: Math.round(3 + hash(i, 9) * 9),
-      delay: `${round(hash(i, 11) * 4, 1)}s`,
-    };
-  }),
-  // баруун дээд тал
-  ...Array.from({ length: 14 }, (_, i) => {
-    const t = i / 13;
-    return {
-      left: `${round(84 + Math.sin(t * Math.PI * 1.2) * 8 + (hash(i, 12) - 0.5) * 3)}%`,
-      top: `${round(5 + t * 28 + (hash(i, 13) - 0.5) * 2)}%`,
-      size: Math.round(3 + hash(i, 14) * 9),
-      delay: `${round(hash(i, 15) * 4, 1)}s`,
-    };
-  }),
-];
 
 /* --------------------------- countdown ---------------------------- */
 
@@ -103,6 +45,7 @@ function useCountdown(target: string) {
   const diff = Math.max(0, targetMs - now);
   const s = Math.floor(diff / 1000);
   return {
+    done: diff === 0,
     days: Math.floor(s / 86400),
     hours: Math.floor((s % 86400) / 3600),
     minutes: Math.floor((s % 3600) / 60),
@@ -110,218 +53,307 @@ function useCountdown(target: string) {
   };
 }
 
+/* ------------------------------ icons ----------------------------- */
+
+const iconProps = {
+  width: 20,
+  height: 20,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+};
+
+const Icon = {
+  calendar: (
+    <svg {...iconProps}>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+  ),
+  clock: (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+  ),
+  pin: (
+    <svg {...iconProps}>
+      <path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.4" />
+    </svg>
+  ),
+};
+
+/** Ornamental divider under the title. */
+function Flourish() {
+  return (
+    <svg viewBox="0 0 240 16" className="w-[200px] text-[#b07a4f]" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round">
+        <path d="M6 8H94" />
+        <path d="M146 8H234" />
+        <path d="M94 8c5-6 12-6 14-1s-5 6-7 2" />
+        <path d="M146 8c-5-6-12-6-14-1s5 6 7 2" />
+      </g>
+      <path d="M120 2.5l5.5 5.5-5.5 5.5-5.5-5.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Wrapped gift peeking out from behind the card (desktop). */
+function Gift() {
+  return (
+    <svg viewBox="0 0 160 170" className="h-full w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id="ig-giftshade" x1="0" x2="1">
+          <stop offset="0" stopColor="#000" stopOpacity=".25" />
+          <stop offset=".35" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity=".3" />
+        </linearGradient>
+      </defs>
+      <rect x="6" y="40" width="148" height="126" rx="4" fill="#b3172a" />
+      <rect x="6" y="40" width="148" height="126" rx="4" fill="url(#ig-giftshade)" />
+      {/* little snowflakes */}
+      {[
+        [30, 70], [110, 64], [44, 120], [128, 132], [70, 150], [24, 152], [134, 92],
+      ].map(([x, y]) => (
+        <path
+          key={`${x}-${y}`}
+          d={`M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}M${x - 3.5} ${y - 3.5}l7 7M${x + 3.5} ${y - 3.5}l-7 7`}
+          stroke="#f7d9d9"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          opacity=".75"
+        />
+      ))}
+      <rect x="66" y="40" width="28" height="126" fill="url(#ig-cap)" />
+      <rect x="6" y="84" width="148" height="24" fill="url(#ig-cap)" opacity=".95" />
+      {/* bow */}
+      <path d="M80 42C58 10 24 14 34 34c6 12 30 10 46 8z" fill="#e8c46c" stroke="#9c7426" strokeWidth="1.5" />
+      <path d="M80 42c22-32 56-28 46-8-6 12-30 10-46 8z" fill="#e8c46c" stroke="#9c7426" strokeWidth="1.5" />
+      <circle cx="80" cy="42" r="9" fill="#f3d98f" stroke="#9c7426" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 /* ----------------------------- page ------------------------------- */
 
 const fade = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0 },
 };
 
+const HANGING = [
+  { side: 'left-[7%]', len: 150, r: 30, kind: 'gold' as const, delay: '-1s' },
+  { side: 'right-[8%]', len: 210, r: 24, kind: 'red' as const, delay: '-3s' },
+];
+
 export default function Invitation() {
-  const [burst, setBurst] = useState(0);
   const left = useCountdown(INVITE.dateISO);
 
   return (
     <div className="inv-root relative min-h-screen w-full overflow-hidden">
       <style>{`
-        .inv-root { background: #050307; }
-        .inv-serif { font-family: var(--font-playfair), 'Playfair Display', Georgia, serif; }
-        .inv-vibes { font-family: var(--font-vibes), 'Great Vibes', cursive; }
-        .inv-brush { font-family: var(--font-brush), 'Kaushan Script', cursive; }
-        /* ягаан-нил → алтан өнгөт текст (урилгын загвараар) */
-        .inv-grad, .inv-grad-d, .inv-gold {
-          -webkit-background-clip: text; background-clip: text; color: transparent;
+        .inv-root {
+          font-family: var(--font-mont), 'Montserrat', system-ui, sans-serif;
+          background:
+            radial-gradient(70% 55% at 50% 45%, #a51d2b 0%, rgba(165,29,43,0) 70%),
+            radial-gradient(120% 90% at 50% 50%, #8a1421 0%, #5a0a13 100%);
         }
-        .inv-grad { background-image: linear-gradient(180deg, #9d3fd9 0%, #b468b8 42%, #e6a54a 78%, #f7d34a 100%); }
-        .inv-grad-d { background-image: linear-gradient(100deg, #b05fd8 0%, #d48fa0 45%, #f2c35a 100%); }
-        .inv-gold { background-image: linear-gradient(180deg, #fff3c4 0%, #f0cf7a 40%, #c9992f 75%, #f0d391 100%); }
-        .inv-photo {
-          border-radius: 26px;
-          padding: 5px;
-          background: linear-gradient(160deg, #a5743a, #6b4521 45%, #b8873f);
-          box-shadow: 0 30px 70px -30px rgba(157, 63, 217, .45);
+        .inv-serif { font-family: var(--font-serif), 'Prata', Georgia, serif; }
+        .inv-paper {
+          background-color: #f8f1e4;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+          box-shadow: 0 50px 80px -30px rgba(30, 0, 4, .75), 0 18px 30px -18px rgba(30, 0, 4, .5);
         }
-        .inv-photo img { border-radius: 21px; }
-        .inv-dot {
-          position: absolute; border-radius: 9999px;
-          background: radial-gradient(circle at 35% 30%, #fff1b8, #e3b64c 55%, #a77a22);
-          animation: inv-shimmer 5s ease-in-out infinite;
+        .ig-light { animation: ig-twinkle 2.4s ease-in-out infinite; }
+        @keyframes ig-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+        .ig-swing { transform-origin: top center; animation: ig-swing 5s ease-in-out infinite alternate; }
+        @keyframes ig-swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+        @media (prefers-reduced-motion: reduce) {
+          .ig-light, .ig-swing { animation: none !important; }
         }
-        .inv-dust { position: absolute; border-radius: 9999px; }
-        @keyframes inv-shimmer { 0%, 100% { opacity: .95; } 50% { opacity: .5; } }
-        @media (prefers-reduced-motion: reduce) { .inv-dot { animation: none !important; } }
       `}</style>
 
-      {/* gold dust + dots */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        {DUST.map((d, i) => (
-          <span
-            key={`d${i}`}
-            className="inv-dust"
-            style={{
-              left: d.left,
-              top: d.top,
-              width: d.size,
-              height: d.size,
-              background: d.color,
-              opacity: d.opacity,
-            }}
-          />
-        ))}
-        {DOTS.map((d, i) => (
-          <span
-            key={`o${i}`}
-            className="inv-dot"
-            style={{
-              left: d.left,
-              top: d.top,
-              width: d.size,
-              height: d.size,
-              animationDelay: d.delay,
-            }}
-          />
-        ))}
-      </div>
+      <DecoDefs />
+      <Garland position="top" />
+      <Garland position="bottom" />
 
-      <Confetti burst={burst} />
+      {/* hanging baubles on the sides (desktop) */}
+      {HANGING.map((o) => (
+        <div
+          key={o.side}
+          className={`ig-swing pointer-events-none absolute top-0 z-20 hidden lg:block ${o.side}`}
+          style={{ animationDelay: o.delay }}
+          aria-hidden="true"
+        >
+          <div className="mx-auto w-px bg-[#e8c46c]/70" style={{ height: o.len }} />
+          <svg
+            width={o.r * 2 + 4}
+            height={o.r * 2 + 14}
+            viewBox={`${-o.r - 2} ${-o.r - 12} ${o.r * 2 + 4} ${o.r * 2 + 14}`}
+          >
+            <Bauble x={0} y={0} r={o.r} kind={o.kind} />
+          </svg>
+        </div>
+      ))}
 
       {/* content */}
-      <motion.div
-        initial="hidden"
-        animate="show"
-        transition={{ staggerChildren: 0.12, delayChildren: 0.1 }}
-        className="relative z-30 mx-auto flex min-h-screen w-full max-w-[560px] flex-col items-center px-5 py-12 text-center sm:py-16"
-      >
-        <motion.h1
-          variants={fade}
-          className="inv-vibes inv-grad-d whitespace-nowrap px-2 pb-[0.15em] text-[clamp(2.3rem,10vw,4rem)] leading-[1.15]"
-        >
-          {INVITE.name}
-        </motion.h1>
-
-        {/* photo */}
+      <div className="relative z-20 mx-auto flex min-h-screen w-full max-w-[580px] flex-col items-center px-4 pt-[clamp(118px,15vw,172px)] pb-[clamp(150px,17vw,200px)]">
         <motion.div
-          variants={fade}
-          className="inv-photo mt-4 w-[min(78vw,340px)]"
+          initial="hidden"
+          animate="show"
+          transition={{ staggerChildren: 0.1, delayChildren: 0.15 }}
+          className="relative w-full"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={INVITE.photo}
-            alt={INVITE.name}
-            width={382}
-            height={528}
-            className="block aspect-[382/528] w-full object-cover"
-          />
-        </motion.div>
+          {/* gift behind the card (desktop) */}
+          <div
+            className="pointer-events-none absolute top-[30%] -right-[150px] z-0 hidden h-[190px] w-[180px] rotate-[8deg] md:block"
+            aria-hidden="true"
+          >
+            <Gift />
+          </div>
 
-        {/* Happy Birthday / Урилга */}
-        <motion.div variants={fade} className="relative mt-3 select-none">
-          <span className="inv-vibes inv-grad-d absolute left-[14%] top-[-0.05em] z-10 -rotate-6 text-[clamp(2.2rem,9vw,3.4rem)] leading-none">
-            Happy
-          </span>
-          <span className="inv-brush inv-grad block pt-[0.55em] pb-[0.1em] text-[clamp(3.6rem,17vw,6.4rem)] leading-[1.05]">
-            Birthday
-          </span>
-        </motion.div>
-        <motion.p
-          variants={fade}
-          className="inv-serif inv-grad -mt-1 pb-[0.08em] text-[clamp(3rem,14vw,5.2rem)] leading-[1.05] font-medium"
-        >
-          Урилга
-        </motion.p>
-        <motion.p
-          variants={fade}
-          className="inv-serif inv-grad-d mt-1 text-[clamp(1.7rem,7.5vw,2.6rem)] leading-tight font-extrabold tabular-nums"
-        >
-          {INVITE.dateText}
-        </motion.p>
+          {/* paper card */}
+          <motion.article
+            variants={fade}
+            className="inv-paper relative z-10 w-full px-6 pt-14 pb-10 text-center text-[#6b3a26] sm:px-10 sm:pt-16"
+          >
+            {/* thin gold inner frame */}
+            <span className="pointer-events-none absolute inset-3 border border-[#c9a26a]/50" aria-hidden="true" />
 
-        {/* message */}
-        <motion.p
-          variants={fade}
-          className="inv-serif mx-auto mt-8 max-w-[430px] text-[clamp(1rem,4.4vw,1.2rem)] leading-[1.9] tracking-[0.015em] text-white/75 italic"
-        >
-          {INVITE.message}
-        </motion.p>
+            <p className="text-[12px] font-medium tracking-[0.38em] text-[#9b6b4e] uppercase">
+              {INVITE.label}
+            </p>
 
-        {/* weekday | time */}
-        <motion.div
-          variants={fade}
-          className="mt-7 flex items-center justify-center gap-5 text-[13px] tracking-[0.22em] text-[#e6c98a] uppercase"
-        >
-          <span>{INVITE.weekday}</span>
-          <span className="h-1.5 w-1.5 rotate-45 bg-[#b05fd8]" aria-hidden="true" />
-          <span className="tabular-nums">{INVITE.timeText}</span>
-        </motion.div>
+            <h1 className="inv-serif mt-3 text-[clamp(1.75rem,7.6vw,2.85rem)] leading-[1.1] tracking-[0.02em] text-[#8a3a1d] uppercase">
+              {INVITE.titleLines.map((l) => (
+                <span key={l} className="block">
+                  {l}
+                </span>
+              ))}
+            </h1>
 
-        {/* venue */}
-        <motion.div variants={fade} className="mt-6">
-          <p className="inv-serif flex items-center justify-center gap-1.5 text-lg text-white/90">
-            <i className="las la-map-marker-alt text-[#c98ae6]" aria-hidden="true" />
-            {INVITE.venue}
-          </p>
-          {INVITE.venueDetail && (
-            <p className="mt-1 text-sm text-white/55">{INVITE.venueDetail}</p>
-          )}
-          {INVITE.mapUrl && (
-            <a
-              href={INVITE.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 border-b border-[#c9a24d]/40 pb-0.5 text-[13px] tracking-[0.06em] text-[#e6c98a] transition-colors duration-200 hover:border-[#c9a24d] hover:text-[#f3d383]"
-            >
-              <i className="las la-external-link-alt text-base" aria-hidden="true" />
-              {INVITE.mapText}
-            </a>
-          )}
+            <div className="mt-4 flex justify-center">
+              <Flourish />
+            </div>
+
+            <p className="mx-auto mt-6 max-w-[320px] text-[clamp(1rem,4.3vw,1.15rem)] leading-relaxed">
+              {INVITE.message}
+            </p>
+
+            {/* date | time */}
+            <div className="mt-8 flex items-stretch justify-center gap-5 sm:gap-7">
+              {[
+                { icon: Icon.calendar, value: INVITE.dateText, sub: INVITE.weekday },
+                { icon: Icon.clock, value: INVITE.timeText, sub: INVITE.timeSub },
+              ].map((d, i) => (
+                <Fragment key={d.value}>
+                  {i > 0 && <span className="w-px bg-[#c9a26a]/60" aria-hidden="true" />}
+                  <div className="flex flex-col items-center">
+                    <span className="flex items-center gap-2 text-[clamp(1.1rem,4.8vw,1.35rem)] font-bold text-[#8a3a1d]">
+                      <span className="text-[#b07a4f]">{d.icon}</span>
+                      {d.value}
+                    </span>
+                    <span className="mt-1 text-[11px] font-medium tracking-[0.2em] text-[#a8775c] uppercase">
+                      {d.sub}
+                    </span>
+                  </div>
+                </Fragment>
+              ))}
+            </div>
+
+            {/* dress code */}
+            <p className="mt-8 text-[15px]">
+              <span className="font-semibold text-[#8a3a1d]">Хувцаслалт:</span> {INVITE.dressCode}
+            </p>
+
+            {/* location */}
+            <div className="mx-auto mt-7 max-w-[360px] rounded-2xl border border-[#c9a26a]/70 px-5 py-4">
+              <p className="flex items-center justify-center gap-2 font-semibold text-[#8a3a1d]">
+                <span className="text-[#b07a4f]">{Icon.pin}</span>
+                {INVITE.venue}
+              </p>
+              <p className="mt-1 text-[13px] text-[#8d6450]">{INVITE.venueDetail}</p>
+              {INVITE.mapUrl && (
+                <a
+                  href={INVITE.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#8a3a1d] px-6 py-3 text-[13px] font-semibold tracking-[0.06em] text-[#fbefd9] uppercase shadow-[0_10px_20px_-10px_rgba(90,20,5,.8)] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[#a4461f] active:translate-y-0"
+                >
+                  {Icon.pin}
+                  {INVITE.mapText}
+                </a>
+              )}
+            </div>
+          </motion.article>
+
+          {/* holly + baubles on the card's corners */}
+          <svg
+            viewBox="0 0 150 120"
+            className="pointer-events-none absolute -right-5 -bottom-10 z-20 w-[120px] sm:-right-10 sm:w-[160px]"
+            aria-hidden="true"
+          >
+            <Holly x={52} y={62} rot={-35} s={1.2} />
+            <Bauble x={96} y={70} r={30} kind="gold" />
+            <Bauble x={56} y={92} r={20} kind="red" />
+          </svg>
+          <svg
+            viewBox="0 0 120 100"
+            className="pointer-events-none absolute -top-8 -left-5 z-20 w-[90px] sm:-left-9 sm:w-[120px]"
+            aria-hidden="true"
+          >
+            <Holly x={60} y={52} rot={20} s={1.15} />
+          </svg>
         </motion.div>
 
         {/* countdown */}
         <motion.div
-          variants={fade}
-          className="mt-9 grid w-full grid-cols-4 gap-2 sm:gap-3"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6 }}
+          className="mt-14 w-full text-center text-[#fbe9c6]"
         >
-          {[
-            { v: left?.days, l: 'Өдөр' },
-            { v: left?.hours, l: 'Цаг' },
-            { v: left?.minutes, l: 'Минут' },
-            { v: left?.seconds, l: 'Секунд' },
-          ].map((c) => (
-            <div
-              key={c.l}
-              className="rounded-2xl border border-[#9d3fd9]/35 bg-[#1a0d24]/70 py-3"
-            >
-              <div className="inv-serif inv-gold text-2xl tabular-nums sm:text-3xl">
-                {left ? String(c.v).padStart(2, '0') : '--'}
+          {left?.done ? (
+            <p className="inv-serif text-3xl">{INVITE.doneText}</p>
+          ) : (
+            <>
+              <p className="text-[11px] font-medium tracking-[0.3em] text-[#fbe9c6]/75 uppercase">
+                Үдэшлэг эхлэхэд
+              </p>
+              <div className="mt-3 flex items-start justify-center gap-1 sm:gap-3">
+                {[
+                  { v: left?.days, l: 'Өдөр' },
+                  { v: left?.hours, l: 'Цаг' },
+                  { v: left?.minutes, l: 'Минут' },
+                  { v: left?.seconds, l: 'Секунд' },
+                ].map((c, i) => (
+                  <Fragment key={c.l}>
+                    {i > 0 && (
+                      <span
+                        className="inv-serif text-[clamp(1.5rem,6.5vw,2rem)] leading-none text-[#fbe9c6]/40"
+                        aria-hidden="true"
+                      >
+                        :
+                      </span>
+                    )}
+                    <div className="w-16 sm:w-20">
+                      <div className="inv-serif text-[clamp(1.8rem,8vw,2.4rem)] leading-none tabular-nums">
+                        {left ? String(c.v).padStart(2, '0') : '--'}
+                      </div>
+                      <div className="mt-2 text-[10px] tracking-[0.18em] text-[#fbe9c6]/60 uppercase">{c.l}</div>
+                    </div>
+                  </Fragment>
+                ))}
               </div>
-              <div className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-white/45">
-                {c.l}
-              </div>
-            </div>
-          ))}
+            </>
+          )}
         </motion.div>
-
-        {/* actions */}
-        <motion.div
-          variants={fade}
-          className="mt-9 flex w-full justify-center"
-        >
-          <button
-            type="button"
-            onClick={() => setBurst((b) => b + 1)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8e3cc9] to-[#c58a3a] px-7 py-3.5 text-sm font-semibold tracking-wide text-white transition-transform duration-200 hover:-translate-y-0.5 sm:w-auto"
-          >
-            🎉 Баяр хүргэе
-          </button>
-        </motion.div>
-
-        <motion.p
-          variants={fade}
-          className="inv-serif mt-8 text-sm italic text-[#c9a24d]/85"
-        >
-          {INVITE.host}
-        </motion.p>
-      </motion.div>
+      </div>
     </div>
   );
 }

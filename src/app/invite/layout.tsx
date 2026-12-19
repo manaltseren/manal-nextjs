@@ -1,37 +1,46 @@
 import type { Metadata } from 'next';
-import { Great_Vibes, Kaushan_Script, Playfair_Display } from 'next/font/google';
-// Line Awesome icons are only used on this page
-import 'line-awesome/dist/line-awesome/css/line-awesome.min.css';
+import { Montserrat, Prata } from 'next/font/google';
 
-const playfair = Playfair_Display({
-  weight: ['400', '500', '600', '700', '800'],
-  // Мессеж болон "Хүндэтгэсэн" мөр налуугаар гардаг тул жинхэнэ italic
-  // хэлбэрийг нь татна — эс бөгөөс браузер хиймлээр налуулж муухай харагдана.
-  style: ['normal', 'italic'],
-  subsets: ['latin', 'cyrillic'],
-  display: 'swap',
-  variable: '--font-playfair',
-});
-
-// Нэр болон "Happy" — кирилл үсэг дэмждэг гар бичмэл фонт
-const vibes = Great_Vibes({
+// Гарчиг — өндөр контрасттай serif. Prata нь Ү, Ө зэрэг монгол үсэгтэй
+// (cyrillic-ext), Playfair-д эдгээр үсэг байхгүй.
+const prata = Prata({
   weight: '400',
-  subsets: ['latin', 'cyrillic'],
+  subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
   display: 'swap',
-  variable: '--font-vibes',
+  variable: '--font-serif',
 });
 
-// "Birthday" — бийрэн бичмэл
-const kaushan = Kaushan_Script({
-  weight: '400',
-  subsets: ['latin'],
+// Үндсэн текст — цэвэр sans
+const montserrat = Montserrat({
+  weight: ['400', '500', '600', '700'],
+  subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
   display: 'swap',
-  variable: '--font-brush',
+  variable: '--font-mont',
 });
+
+/* Линк хуваалцахад (Messenger, Facebook, …) гарах гарчиг ба тайлбар.
+   Зураг нь энэ хавтсан дахь opengraph-image.tsx — үндсэн сайтынхыг дарна. */
+const TITLE = 'Шинэ жилийн үдэшлэг — Гэр бүлийн урилга';
+const DESCRIPTION =
+  '2027.01.01, Баасан гараг, орой 16:00 · SANSAR Center, 6 давхар. Шинэ оны анхны өдрийг гэр бүлээрээ хамтдаа тэмдэглэцгээе!';
 
 export const metadata: Metadata = {
-  title: 'Урилга',
-  description: 'Төрсөн өдрийн урилга',
+  // absolute: үндсэн layout-ын "%s — Manalaa" загварыг хэрэглэхгүй
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: '/invite',
+    siteName: 'Шинэ жилийн урилга',
+    locale: 'mn_MN',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: DESCRIPTION,
+  },
   robots: { index: false, follow: false },
 };
 
@@ -41,13 +50,13 @@ export default function InviteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className={`${playfair.variable} ${vibes.variable} ${kaushan.variable}`}>
+    <div className={`${prata.variable} ${montserrat.variable}`}>
       {/* This page stands alone — hide the portfolio chrome coming from the root layout */}
       <style>{`
         body > header,
         body > main > footer,
         .synthwave-bg { display: none !important; }
-        html, body { background: #050307 !important; }
+        html, body { background: #6e0f19 !important; }
       `}</style>
       {children}
     </div>
