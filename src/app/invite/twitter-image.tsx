@@ -5,4 +5,4 @@ export { default } from './opengraph-image';
 export const runtime = 'nodejs';
 export const alt = 'Шинэ жилийн үдэшлэг — Гэр бүлийн урилга';
 export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+export const contentType = 'image/jpeg';

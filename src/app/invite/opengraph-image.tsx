@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { ImageResponse } from 'next/og';
+import sharp from 'sharp';
 import {
   DECO,
   H,
@@ -19,7 +20,9 @@ import {
 export const runtime = 'nodejs';
 export const alt = 'Шинэ жилийн үдэшлэг — Гэр бүлийн урилга';
 export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+// JPEG, not PNG: the PNG is ~575 KB and Messenger's scraper silently drops
+// large previews (the Facebook debugger accepts it). As JPEG it's ~110 KB.
+export const contentType = 'image/jpeg';
 
 const BROWN = '#8a3a1d';
 const MUTED = '#9b6b4e';
@@ -121,7 +124,7 @@ export default async function Image() {
     },
   ];
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div
         style={{
@@ -239,4 +242,9 @@ export default async function Image() {
     ),
     { ...size, fonts },
   );
+
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: 85, mozjpeg: true })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), { headers: { 'Content-Type': contentType } });
 }
