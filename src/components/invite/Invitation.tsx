@@ -3,6 +3,7 @@
 import { Fragment, useMemo, useSyncExternalStore } from 'react';
 import { motion } from 'framer-motion';
 import Garland, { Bauble, DecoDefs, Holly } from './Garland';
+import MusicBox from './MusicBox';
 
 /* ------------------------------------------------------------------ *
  *  ЭНД ЗАСНА УУ — бүх текст, огноо, байршил энэ нэг объектод байна.
@@ -181,6 +182,7 @@ export default function Invitation() {
       <DecoDefs />
       <Garland position="top" />
       <Garland position="bottom" />
+      <MusicBox />
 
       {/* hanging baubles on the sides (desktop) */}
       {HANGING.map((o) => (
